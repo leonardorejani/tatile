@@ -19,6 +19,24 @@ Fontes: Rauno Freiberg (interfaces.rauno.me), Vercel Web Interface Guidelines, M
    .modal, .painel, .lista { overflow: auto; overscroll-behavior: contain }
    @media (pointer: fine) { html { overscroll-behavior: none } }
    ```
+
+   **A rolagem da página tem que funcionar por cima de tudo** (pedido de 08/12/2026, depois de a
+   página parar de rolar com o mouse ou o dedo em cima das tags do roteiro de viagem). Área que rola
+   num eixo só (faixa de tags, abas, carrossel) contém **só aquele eixo**: o gesto quase vertical do
+   trackpad ou do dedo sempre tem um pouco de lado, o Chrome trava o gesto na faixa e o
+   `overscroll-behavior: contain` dos dois eixos não deixa passar pra página.
+   - Faixa que rola de lado: classe `.rolagem-x` (`overflow-x: auto`, `overflow-y: hidden`,
+     `overscroll-behavior-x: contain`, `overscroll-behavior-y: auto`). Nunca o atalho
+     `overscroll-behavior: contain` nela.
+   - O que não precisa rolar não vira área de rolagem: `overflow-x: auto` "por garantia" em grupo de
+     tags ou rótulos já cria a armadilha. Se não cabe, corta com `text-overflow: ellipsis` ou quebra.
+   - O auditor dá erro (`rolagem-trava-eixo`) em `overflow-x` ou `overflow-y` com `auto`/`scroll`
+     junto de `overscroll-behavior: contain|none`.
+
+   ```css
+   .abas { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain } /* ou .rolagem-x */
+   .tags { display: flex; overflow: clip }  /* não rola: corta com reticências */
+   ```
 2. **Barra de rolagem fina, sem trilho, que só aparece com o mouse em cima**, como no macOS. A
    barra padrão do Windows e do Chrome é grossa, tem trilho cinza e fica sempre lá (o Leonardo
    achou "horrível", 10/11/2026). Classe `.rolagem` do `rolagem.css`:
@@ -51,7 +69,12 @@ Fontes: Rauno Freiberg (interfaces.rauno.me), Vercel Web Interface Guidelines, M
 
 ## Como provar
 
-- Auditor: `rolagem-vaza` sai sem erro.
+- Auditor: `rolagem-vaza` e `rolagem-trava-eixo` saem sem erro.
+- No navegador (Playwright): nenhum elemento com rolagem num eixo só pode ter `overscroll-behavior`
+  diferente de `auto` no outro eixo, e uma área com rolagem nos dois eixos mas sem nada pra rolar na
+  vertical também não pode conter a vertical. O teste varre `getComputedStyle` de todos os
+  elementos. A roda do mouse sintética do Playwright não reproduz o gesto do trackpad, então teste
+  só de roda passando não prova nada: confira o estilo e, se puder, o trackpad de verdade.
 - `npm run rolagem` (cópia de desenvolvimento): abre o Chrome **sem** a flag `--hide-scrollbars`
   (`ignoreDefaultArgs: ['--hide-scrollbars']`) e compara os pixels da faixa da barra, com o mouse
   fora e em cima. O Playwright sem janela esconde as barras por padrão, e aí nenhum print prova

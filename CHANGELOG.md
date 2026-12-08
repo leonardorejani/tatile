@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 (08/12/2026)
+
+- **regra 11, a página rola por cima de tudo:** área que rola num eixo só contém só aquele eixo.
+  Achado no roteiro de viagem: tags com `overflow-x: auto` e `overscroll-behavior: contain`
+  travavam a rolagem da página com o trackpad e o dedo em cima delas. Módulo web, regra 1.
+- **`codigo/rolagem.css`:** classe `.rolagem-x` (só de lado, contém só o eixo x).
+- **auditor:** regra `rolagem-trava-eixo` (erro): `overflow-x`/`overflow-y` com `auto`/`scroll`
+  junto do atalho `overscroll-behavior: contain|none`. Teste próprio e uma linha na fixture ruim.
+
 ## 1.4.0 (10/11/2026)
 
 - **módulo web novo:** rolagem que não vaza, barra de rolagem, `touch-action`, `user-select` e área

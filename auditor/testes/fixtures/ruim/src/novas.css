@@ -28,3 +28,4 @@
 
 /* lista que rola dentro da página e vaza a rolagem para fora */
 .lista-vaza { max-height: 200px; overflow: auto }
+.faixa-tags { overflow-x: auto; overscroll-behavior: contain }

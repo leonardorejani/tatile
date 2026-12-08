@@ -12,6 +12,15 @@
   overscroll-behavior: contain; /* chegou no fim, a área de fora não começa a andar */
 }
 
+/* Rola só de lado (abas, carrossel). Contém só o eixo x: com o atalho "contain" o gesto vertical
+   por cima dela não chega na página (regra 11, 08/12/2026). */
+.rolagem-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+
 /* Largura que não pode pular quando a barra aparece (lista ao lado de outra, tabela alinhada) */
 .rolagem-estavel { scrollbar-gutter: stable; }
 
@@ -22,6 +31,8 @@
     scrollbar-color: transparent transparent;
   }
   .rolagem:hover, .rolagem:focus-visible { scrollbar-color: var(--barra) transparent; }
+  .rolagem-x { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .rolagem-x:hover, .rolagem-x:focus-visible { scrollbar-color: var(--barra) transparent; }
 
   /* Safari: só entende o pseudo-elemento. O Chrome ignora isto quando há scrollbar-color. */
   .rolagem::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
