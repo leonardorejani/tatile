@@ -44,7 +44,7 @@ const POR_REGRA = {
   'espaco-solto': 3, 'cor-solta': 3, 'raio-solto': 2, 'zoom-travado': 2, 'colar-bloqueado': 1,
   'foco-removido': 1, 'numero-sem-tabular': 1, 'input-fonte-pequena': 1, 'gradiente-colorido': 4,
   'brilho-colorido': 2, 'emoji-na-interface': 1, 'rotulo-caixa-alta': 2, 'movimento-barato': 4,
-  'texto-de-propaganda': 3, 'hover-sem-mouse': 1, 'rolagem-vaza': 1,
+  'texto-de-propaganda': 3, 'hover-sem-mouse': 1, 'rolagem-vaza': 1, 'rolagem-trava-eixo': 1,
 }
 
 test('projeto ruim: contagem por regra', () => {
@@ -322,6 +322,16 @@ test('rolagem-vaza: área que rola sem overscroll-behavior dá erro, com contain
   assert.ok(!acha(t, 'rolagem-vaza', { 'a.tsx': 'const s = { overflow: "auto" }\n' }), 'só CSS')
   assert.ok(acha(t, 'rolagem-vaza', { 'a.html': '<div style="height:60px;overflow:auto">x</div>\n' }), 'style em linha')
   assert.ok(!acha(t, 'rolagem-vaza', { 'a.html': '<div style="height:60px;overflow:auto;overscroll-behavior:contain">x</div>\n' }), 'style em linha com contain')
+})
+
+test('rolagem-trava-eixo: área que rola num eixo só não pode conter os dois (o gesto vertical por cima dela não chega na página)', t => {
+  for (const ruim of ['.tags { overflow-x: auto; overscroll-behavior: contain }\n', '.abas {\n  overflow-x: scroll;\n  overscroll-behavior: none;\n}\n',
+    '.coluna { overflow-y: auto; overscroll-behavior: contain }\n'])
+    assert.ok(acha(t, 'rolagem-trava-eixo', { 'a.css': ruim }), ruim)
+  for (const bom of ['.tags { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain }\n', '.lista { overflow: auto; overscroll-behavior: contain }\n',
+    '.a { overflow-x: auto; overflow-y: auto; overscroll-behavior: contain }\n', '.coluna { overflow-y: auto; overscroll-behavior-y: contain }\n', '.a { overflow-x: hidden; overscroll-behavior: contain }\n'])
+    assert.ok(!acha(t, 'rolagem-trava-eixo', { 'a.css': bom }), bom)
+  assert.ok(acha(t, 'rolagem-trava-eixo', { 'a.html': '<div style="overflow-x:auto;overscroll-behavior:contain">x</div>\n' }), 'style em linha')
 })
 
 test('cor-solta: theme-color não conta (meta, manifesto e viewport do Next não aceitam var())', t => {

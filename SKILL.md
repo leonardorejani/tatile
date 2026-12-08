@@ -10,7 +10,7 @@ Pronúncia: ta-TÍ-le (de "tátil": o toque na interface e a sensação de usar)
 Padrões de design do Leonardo, montados em módulos. Cada módulo tem origem, regras, código pronto
 e teste que prova. A skill evolui por versão (`CHANGELOG.md`): a v1 é a base.
 
-**Versão atual: 1.4.0 (10/11/2026)**
+**Versão atual: 1.5.0 (08/12/2026)**
 
 ## Quando usar
 
@@ -119,6 +119,10 @@ Vem do unslop. Serve para tela que já existe e "parece de template".
     fora não começa a andar. O auditor dá erro (`rolagem-vaza`) em `overflow: auto` ou `scroll` sem
     isso, menos em `html` e `body`. Detalhe e barra de rolagem: módulo web. Pedido de 10/11/2026, depois de uma lista de apps no Deck
     arrastar a janela inteira junto.
+11. **A página rola por cima de tudo.** Área que rola num eixo só (tags, abas, carrossel) contém só
+    aquele eixo (`.rolagem-x`, `overscroll-behavior-x`), nunca o atalho `overscroll-behavior:
+    contain`, senão por cima dela o trackpad e o dedo não rolam a página. O que não precisa rolar não
+    leva `overflow: auto`. Auditor: `rolagem-trava-eixo`. Pedido de 08/12/2026 (tags do roteiro).
 
 ## Telas de passo e de escolha
 

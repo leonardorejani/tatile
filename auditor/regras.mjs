@@ -522,4 +522,34 @@ export const REGRAS = [
       return false
     },
   },
+  {
+    // Área que rola num eixo só (faixa de tags, abas, carrossel) com overscroll-behavior nos dois
+    // eixos: o gesto quase vertical do trackpad ou do dedo começa nela, o Chrome trava o gesto ali e
+    // o contain não deixa passar pra página. Resultado: por cima dela a página não rola. Módulo web, regra 1.
+    id: 'rolagem-trava-eixo', severidade: 'erro',
+    descricao: 'Área que rola num eixo só com overscroll-behavior nos dois eixos (por cima dela a página para de rolar)',
+    correcao: 'use overscroll-behavior-x (ou -y) só no eixo que rola e overflow do outro eixo hidden, ou a classe .rolagem-x (modulos/web, regra 1)',
+    testar(linha, ctx) {
+      if (!ctx.css) return false
+      const blocos = []
+      const attr = linha.match(/style=(["'])(.*?)\1/)
+      if (attr) blocos.push(attr[2])
+      else if (linha.includes('{') && linha.includes('}')) for (const b of linha.matchAll(/\{([^}]*)\}/g)) blocos.push(b[1])
+      else if (/(?<![\w-])overflow-[xy]\s*:\s*(?:auto|scroll)\b/.test(linha)) {
+        let ini = ctx.indice, fim = ctx.indice
+        while (ini > 0 && !ctx.linhas[ini].includes('{')) ini--
+        while (fim < ctx.linhas.length - 1 && !ctx.linhas[fim].includes('}')) fim++
+        blocos.push(ctx.linhas.slice(ini, fim + 1).join('\n'))
+      }
+      for (const b of blocos) {
+        const rola = (eixo) => new RegExp(`(?<![\\w-])overflow-${eixo}\\s*:\\s*(?:auto|scroll)\\b`).test(b)
+        const ambos = /(?<![\w-])overflow\s*:\s*(?:auto|scroll)\b/.test(b)
+        const x = rola('x'), y = rola('y')
+        if (ambos || x === y) continue
+        const m = b.match(/(?<![\w-])overscroll-behavior\s*:\s*(?:contain|none)\b/)
+        if (m) return (x ? 'overflow-x' : 'overflow-y') + ' com ' + m[0]
+      }
+      return false
+    },
+  },
 ]
